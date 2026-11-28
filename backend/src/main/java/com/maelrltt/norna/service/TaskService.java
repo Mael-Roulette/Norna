@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +46,11 @@ public class TaskService {
                 SpaceRole.OWNER,
                 SpaceRole.MEMBER
         );
+
+        LocalDate today = LocalDate.now();
+        if ( today.isEqual(request.dueDate()) || today.isAfter(request.dueDate()) ) {
+            throw new IllegalArgumentException("Due date must be after today");
+        }
 
         List<User> assignees = List.of();
         if (request.assignedUserIds() != null && !request.assignedUserIds().isEmpty()) {

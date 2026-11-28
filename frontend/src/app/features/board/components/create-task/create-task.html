@@ -1,45 +1,82 @@
-@if ( showCreateTaskModal() ) {
+@if ( showModal() ) {
 <div role="dialog" aria-modal="true" class="z-10 fixed inset-0 flex items-start justify-center bg-foreground/50">
   <div class="bg-background rounded-default shadow-lg max-w-lg w-full py-4 px-6 relative mt-24">
     <div class="flex items-center justify-between gap-4 mb-2">
       <h2>New task</h2>
-      <button type="button" class="leading-none" (click)="closeCreateTask()" aria-label="Close">
+      <button type="button" class="leading-none" (click)="close()" aria-label="Close">
         <ng-icon name="lucideX" size="24" />
       </button>
     </div>
 
-    <form [formRoot]="createTaskForm" class="flex flex-col">
+    <form [formRoot]="form" class="flex flex-col">
       <label for="title" class="flex flex-col gap-1 mb-3">
         <span class="text-lg">Task title</span>
-        <input type="text" id="title" [formField]="createTaskForm.title" placeholder="Task title...">
+        <input type="text" id="title" [formField]="form.title" placeholder="Task title...">
+
+        @if (form.title().invalid() && form.title().touched()) {
+        <ul class="flex flex-col gap-1 text-danger">
+          @for (error of form.title().errors(); track error) {
+          <li class="text-sm">{{ error.message }}</li>
+          }
+        </ul>
+        }
       </label>
 
       <label for="description" class="flex flex-col gap-1 mb-6">
         <span class="text-lg">Description</span>
         <textarea id="description" placeholder="My great description..." rows="3"
-          [formField]="createTaskForm.description"></textarea>
+          [formField]="form.description"></textarea>
+        @if (form.description().invalid() && form.description().touched()) {
+        <ul class="flex flex-col gap-1 text-danger">
+          @for (error of form.description().errors(); track error) {
+          <li class="text-sm">{{ error.message }}</li>
+          }
+        </ul>
+        }
       </label>
 
       <div>
-        <p class="flex items-center gap-2 mb-3"><ng-icon name="lucideChevronDown" size="20" /> Advanced</p>
+        <button type="button" (click)="toggleShowAdvancedProps()" class="flex items-center gap-2 mb-3">
+          @if( showAdvancedProps() ) {
+          <ng-icon name="lucideChevronDown" size="20" />
+          } @else {
+          <ng-icon name="lucideChevronUp" size="20" />
+          }
+          Advanced
+        </button>
 
+        @if( showAdvancedProps() ) {
         <div class="grid grid-cols-2 gap-4">
           <label class="flex flex-col gap-1 mb-3">
             <span class="text-lg">Due date</span>
-            <app-date-picker [formField]="createTaskForm.dueDate" />
+            <app-date-picker [formField]="form.dueDate" />
+            @if (form.dueDate().invalid()) {
+            <ul class="flex flex-col gap-1 text-danger">
+              @for (error of form.dueDate().errors(); track error) {
+              <li class="text-sm">{{ error.message }}</li>
+              }
+            </ul>
+            }
           </label>
 
           <label for="assignedUsers" class="flex flex-col gap-1 mb-3">
             <span class="text-lg">Assigned users</span>
-            <app-user-selection [users]="spaceMembers()" [formField]="createTaskForm.assignedUserIds"
+            <app-user-selection [users]="spaceMembers()" [formField]="form.assignedUserIds"
               aria-labelledby="assignedUsersLabel" />
           </label>
         </div>
+        }
       </div>
 
-      <button type="submit" [disabled]="createTaskForm().submitting()"
+      @if ( formError() ) {
+      <div class="text-danger" role="alert">
+        {{ formError() }}
+      </div>
+      }
+
+      <button type="submit" [disabled]="form().submitting()"
         class="button-primary w-fit dark:text-foreground self-end">
-        @if (createTaskForm().submitting()) {
+        @if (form().submitting()) {
         Sending...
         } @else {
         Create task

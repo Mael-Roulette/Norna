@@ -150,6 +150,6 @@ export class ColumnItem {
   createTaskModal!: CreateTask;
 
   openCreateTaskModal() {
-    this.createTaskModal.openCreateTask();
+    this.createTaskModal.open();
   }
 }
