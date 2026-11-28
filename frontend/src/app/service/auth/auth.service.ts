@@ -9,7 +9,6 @@ import { UserResponse, UserSigninRequest, UserSignupRequest } from '../../models
 export class AuthService {
   private http = inject(HttpClient);
 
-  // Access token only keep in memory
   private accessToken = signal<string | null>(null);
   private expiresAt = signal<number>(0);
 

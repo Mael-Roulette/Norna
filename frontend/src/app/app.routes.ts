@@ -4,15 +4,15 @@ import { Signup } from './features/auth/signup/signup';
 import { Dashboard } from './features/dashboard/dashboard';
 import { authGuard } from './guards/auth-guard';
 import { InternLayout } from './components/layout/intern-layout/intern-layout';
-import { DashboardRedirect } from './features/dashboard/dashboard-redirect/dashboard-redirect';
 import { Board } from './features/board/board';
 import { Settings } from './features/settings/settings';
+import { dashboardRedirectGuard } from './guards/dashboard-redirect-guard';
 
 export const routes: Routes = [
-  { path: '', component: DashboardRedirect },
-  { path: 'dashboard', component: DashboardRedirect },
+  { path: '', pathMatch: 'full', canActivate: [dashboardRedirectGuard], children: [] },
+  { path: 'dashboard', pathMatch: 'full', canActivate: [dashboardRedirectGuard], children: [] },
   { path: 'dashboard/:spaceId', redirectTo: 'space/:spaceId/dashboard' },
-  { path: 'board/:boardId', component: DashboardRedirect },
+  // { path: 'board/:boardId' },
   {
     path: 'auth',
     children: [
@@ -31,5 +31,5 @@ export const routes: Routes = [
       { path: 'settings', component: Settings, title: 'Settings page' },
     ],
   },
-  { path: '**', component: DashboardRedirect },
+  { path: '**', canActivate: [dashboardRedirectGuard], children: [] },
 ];
