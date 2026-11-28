@@ -92,7 +92,7 @@ export class Board {
     throw new Error('Method not implemented.');
   }
 
-  onTaskDeleted($event: Event) {
-    throw new Error('Method not implemented.');
+  onTaskDeleted(): void {
+    this.board.reload();
   }
 }

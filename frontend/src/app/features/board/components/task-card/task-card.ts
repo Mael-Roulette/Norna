@@ -2,7 +2,6 @@ import { Component, computed, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideCheck, lucideX } from '@ng-icons/lucide';
 import { phosphorTextAlignLeftBold } from '@ng-icons/phosphor-icons/bold';
-import { SpaceMemberWithDetails } from '../../../../models/space';
 import { TaskResponse } from '../../../../models/task';
 import { fromDateOnly } from '../../../../utils/date';
 
