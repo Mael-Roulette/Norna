@@ -6,7 +6,6 @@ import { ProfileSettings } from './components/profile-settings/profile-settings'
 @Component({
   imports: [TabList, Tab, Tabs, TabPanel, TabContent, ProfileSettings, AppearanceSettings],
   selector: 'app-settings',
-  styleUrl: './settings.css',
   templateUrl: './settings.html',
 })
 export class Settings {}

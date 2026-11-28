@@ -12,7 +12,6 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', canActivate: [dashboardRedirectGuard], children: [] },
   { path: 'dashboard', pathMatch: 'full', canActivate: [dashboardRedirectGuard], children: [] },
   { path: 'dashboard/:spaceId', redirectTo: 'space/:spaceId/dashboard' },
-  // { path: 'board/:boardId' },
   {
     path: 'auth',
     children: [

@@ -1,44 +1,39 @@
-import { Component, Injector, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, Injector, OnInit, computed, inject, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, email, form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../service/auth/auth.service';
-import { TimeoutError, filter, firstValueFrom, take, timeout } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorEyeBold, phosphorEyeClosedBold } from '@ng-icons/phosphor-icons/bold';
-import { provideIcons, NgIcon } from '@ng-icons/core';
-import { UserService } from '../../../service/user/user.service';
+import { TimeoutError, filter, firstValueFrom, take, timeout } from 'rxjs';
+import { AuthService } from '../../../service/auth/auth.service';
 import { SpaceService } from '../../../service/space/space.service';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { UserService } from '../../../service/user/user.service';
+import { getHttpErrorMessage } from '../../../utils/http-errors';
 
 @Component({
   imports: [FormField, FormRoot, RouterLink, NgIcon],
   providers: [provideIcons({ phosphorEyeBold, phosphorEyeClosedBold })],
   selector: 'app-signin',
-  styleUrl: './signin.css',
   templateUrl: './signin.html',
 })
 export class Signin implements OnInit {
-  private route = inject(ActivatedRoute);
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  private userService = inject(UserService);
-  private spaceService = inject(SpaceService);
-  private injector = inject(Injector);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
+  private readonly spaceService = inject(SpaceService);
+  private readonly injector = inject(Injector);
 
   protected readonly registered = signal(false);
   ngOnInit() {
     this.registered.set(this.route.snapshot.queryParams['registered'] === 'true');
   }
 
-  /* ------------------------------------- */
-  /* ---------- Toggle password ---------- */
   protected readonly showPassword = signal(false);
   toggleShowPassword() {
     this.showPassword.update((v) => !v);
   }
 
-  /* ---------------------------------- */
-  /* ---------- Sign in form ---------- */
   private readonly sessionStatus = computed(() => {
     const userReady = this.userService.isReady();
     const spacesReady = this.spaceService.isReady();
@@ -71,57 +66,39 @@ export class Signin implements OnInit {
     }
   }
 
-  signinError = signal<string | null>(null);
+  formError = signal<string | null>(null);
 
-  signinModel = signal({
+  formModel = signal({
     email: '',
     password: '',
   });
 
-  signinForm = form(
-    this.signinModel,
+  form = form(
+    this.formModel,
     (schemaPath) => {
-      // Email validation
       required(schemaPath.email, { message: 'Email is required' });
       email(schemaPath.email, { message: 'Enter a valid email address' });
-
-      // Password validation
       required(schemaPath.password, { message: 'Password is required' });
     },
     {
       submission: {
         action: async () => {
           try {
-            // Read the latest values from the form model
-            const userRequest = this.signinModel();
+            const userRequest = this.formModel();
 
-            // Send the signup request to the backend
             await firstValueFrom(this.authService.signinUser(userRequest));
-
             await this.waitForSessionData();
 
             const actualSpace = this.spaceService.actualSpace();
 
             if (!actualSpace) {
-              this.signinError.set('No space is available for this account.');
+              this.formError.set('No space is available for this account.');
               return;
             }
 
-            // Redirect to the dashboard
             this.router.navigateByUrl(`/dashboard/${actualSpace.spaceId}`);
-          } catch (error: unknown) {
-            if (error instanceof HttpErrorResponse) {
-              if (error.status === 401) {
-                this.signinError.set(error.error?.message ?? 'Incorrect email address or password');
-                return;
-              }
-
-              this.signinError.set('An error has occurred. Please try again.');
-
-              return;
-            }
-
-            this.signinError.set('An unexpected error has occurred.');
+          } catch (error) {
+            this.formError.set(getHttpErrorMessage(error, "Incorrect email address or password."))
           }
         },
       },

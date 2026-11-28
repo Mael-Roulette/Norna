@@ -1,11 +1,11 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { ColumnService } from '../../../../service/column/column.service';
 import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
-import { lucideX } from '@ng-icons/lucide';
-import { HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideX } from '@ng-icons/lucide';
+import { firstValueFrom } from 'rxjs';
 import { BoardColumnRequest, BoardColumnResponse } from '../../../../models/column';
+import { ColumnService } from '../../../../service/column/column.service';
+import { getHttpErrorMessage } from '../../../../utils/http-errors';
 
 @Component({
   imports: [FormRoot, FormField,  NgIcon],
@@ -16,8 +16,8 @@ import { BoardColumnRequest, BoardColumnResponse } from '../../../../models/colu
 export class CreateColumn {
   private columnService = inject(ColumnService);
 
-  boardId = input<string | null>(null);
-  columns = input<BoardColumnResponse[]>([]);
+  readonly boardId = input<string | null>(null);
+  readonly columns = input<BoardColumnResponse[]>([]);
   created = output<void>();
 
   private readonly nextPosition = computed(() => {
@@ -25,30 +25,25 @@ export class CreateColumn {
     return cols.length === 0 ? 0 : Math.max(...cols.map((c) => c.position)) + 1;
   });
 
-  /* -------------------------------------------- */
-  /* ---------- Handle the column modal ---------- */
-  protected readonly showColumnModal = signal(false);
-  openCreateColumnModal() {
-    this.showColumnModal.set(true);
+  protected readonly showModal = signal(false);
+  open() {
+    this.showModal.set(true);
   }
 
-  closeCreateColumnModal() {
-    this.showColumnModal.set(false);
+  protected close() {
+    this.showModal.set(false);
   }
 
-  /* --------------------------------------- */
-  /* ---------- Add board form ---------- */
   private readonly INITIAL_MODEL = { name: '', position: 0 }
-  addColumnFormError = signal<string | null>(null);
-  addColumnFormModel = signal({...this.INITIAL_MODEL});
+  formError = signal<string | null>(null);
+  formModel = signal({...this.INITIAL_MODEL});
 
-  addColumnForm = form(
-    this.addColumnFormModel,
+  form = form(
+    this.formModel,
     (schemaPath) => {
-      // Name verification
       required(schemaPath.name, { message: 'Name is required' });
-      minLength(schemaPath.name, 4, { message: 'Board name must be at least 4 chars.' });
-      maxLength(schemaPath.name, 20, { message: 'Board name must be under 20 chars.' });
+      minLength(schemaPath.name, 4, { message: 'Column name must be at least 4 chars.' });
+      maxLength(schemaPath.name, 20, { message: 'Column name must be under 20 chars.' });
     },
     {
       submission: {
@@ -56,12 +51,12 @@ export class CreateColumn {
           try {
             const boardId = this.boardId();
             if (!boardId) {
-              this.addColumnFormError.set('Cannot determine the current board.');
+              this.formError.set('Cannot determine the current board.');
               return;
             }
 
             const columnRequest: BoardColumnRequest = {
-              name: this.addColumnFormModel().name,
+              name: this.formModel().name,
               position: this.nextPosition(),
             };
 
@@ -70,33 +65,9 @@ export class CreateColumn {
 
             form().reset({...this.INITIAL_MODEL});
 
-            this.closeCreateColumnModal();
+            this.close();
           } catch (error: unknown) {
-            if (error instanceof HttpErrorResponse) {
-              switch (error.status) {
-                case 400:
-                  this.addColumnFormError.set(
-                    error.error?.message ?? 'Please check the information provided.',
-                  );
-                  break;
-                case 500:
-                  this.addColumnFormError.set(
-                    'Something went wrong on the server. Please try again later.',
-                  );
-                  break;
-                case 0:
-                  this.addColumnFormError.set(
-                    'Unable to connect to the server. Please check your connection.',
-                  );
-                  break;
-                default:
-                  this.addColumnFormError.set(
-                    error.error?.message ?? 'An error occurred. Please try again.',
-                  );
-              }
-              return;
-            }
-            this.addColumnFormError.set('An unexpected error occurred. Please try again.');
+            this.formError.set(getHttpErrorMessage(error, "You do not have permission to create column here."))
           }
         },
       },

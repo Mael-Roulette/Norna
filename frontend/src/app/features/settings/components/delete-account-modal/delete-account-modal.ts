@@ -8,27 +8,22 @@ import { Router } from '@angular/router';
   imports: [NgIcon],
   providers: [provideIcons({lucideX})],
   selector: 'app-delete-account-modal',
-  styleUrl: './delete-account-modal.css',
   templateUrl: './delete-account-modal.html',
 })
 export class DeleteAccountModal {
-  private userService = inject(UserService);
-  private router = inject(Router);
+  private readonly userService = inject(UserService);
+  private readonly router = inject(Router);
 
-  /* --------------------------------------------- */
-  /* ---------- Handle modal visibility ---------- */
-  showDeleteUserModal = signal<boolean>(false);
-  
-  openDeleteAccountModal() {
-    this.showDeleteUserModal.set(true);
+  showModal = signal<boolean>(false);
+
+  open() {
+    this.showModal.set(true);
   }
 
-  closeDeleteAccountModal() {
-    this.showDeleteUserModal.set(false);
+  close() {
+    this.showModal.set(false);
   }
 
-  /* --------------------------------- */
-  /* ---------- Delete user ---------- */
   deleteUser() {
     this.userService.deleteUser().subscribe({
       next: () => {
