@@ -3,6 +3,7 @@ package com.maelrltt.norna.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,18 +26,28 @@ public class Task {
     @Column(nullable = false)
     private String title;
 
-    @Column()
+    @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column()
+    private Boolean completed;
+
+    @Column(nullable = false)
+    private Integer position;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "due_date")
-    private LocalDateTime dueDate;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    @Column(name = "competed_at")
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
+    @Builder.Default
     @ManyToMany
     private List<User> assignedUsers = new ArrayList<>();
 
@@ -46,6 +57,12 @@ public class Task {
 
     @PrePersist
     protected void onCreate() {
+        if (this.completed == null) this.completed = false;
         this.createdAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 }

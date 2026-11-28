@@ -1,5 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, inject, input, linkedSignal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
@@ -9,10 +9,13 @@ import { BoardService } from '../../service/board/board.service';
 import { ColumnService } from '../../service/column/column.service';
 import { ColumnItem } from './components/column-item/column-item';
 import { CreateColumn } from './components/create-column/create-column';
+import { TaskModal } from './components/task-modal/task-modal';
+import { TaskResponse } from '../../models/task';
+import { SpaceService } from '../../service/space/space.service';
 
 @Component({
   selector: 'app-board',
-  imports: [NgIcon, CreateColumn, ColumnItem, CdkDropList, CdkDrag],
+  imports: [NgIcon, CreateColumn, ColumnItem, CdkDropList, CdkDrag, TaskModal],
   providers: [provideIcons({ lucidePlus, tablerDotsVertical })],
   templateUrl: './board.html',
   styleUrl: './board.css',
@@ -20,20 +23,23 @@ import { CreateColumn } from './components/create-column/create-column';
 export class Board {
   private boardService = inject(BoardService);
   private columnService = inject(ColumnService);
+  private spaceService = inject(SpaceService);
 
+  spaceId = input.required<string>();
   boardId = input.required<string>();
 
-  protected currentBoard = () =>
-    this.boardService.boards().find(board => board.id === this.boardId());
-
-  protected columns = rxResource({
-    params: () => ({ boardId: this.boardId() }),
-    stream: ({ params }) => this.columnService.getBoardColumns(params.boardId),
+  protected board = rxResource({
+    params: () => ({ spaceId: this.spaceId(), boardId: this.boardId() }),
+    stream: ({ params }) =>
+      this.boardService.getBoardById(params.spaceId, params.boardId),
   });
 
   protected orderedColumns = linkedSignal(() =>
-    [...(this.columns.value() ?? [])].sort((a, b) => a.position - b.position)
+    [...(this.board.value()?.columns ?? [])].sort((a, b) => a.position - b.position)
   );
+
+  protected space = this.spaceService.spaceResource(this.spaceId);
+  protected spaceMembers = computed(() => this.space.value()?.members ?? []);
 
   /* ---------- Create column modal ---------- */
   private createColumnModal = viewChild.required(CreateColumn);
@@ -68,5 +74,25 @@ export class Board {
     this.orderedColumns.update(list =>
       list.map(c => (c.id === updated.id ? updated : c))
     );
+  }
+
+  /* -------------------------- */
+  /* ---------- Task ---------- */
+  private taskModal = viewChild.required(TaskModal);
+
+  openTaskModal(task: TaskResponse) {
+    this.taskModal().open(task);
+  }
+
+  onTaskCreated(): void {
+    this.board.reload();
+  }
+
+  onTaskUpdated($event: Event) {
+    throw new Error('Method not implemented.');
+  }
+
+  onTaskDeleted(): void {
+    this.board.reload();
   }
 }
