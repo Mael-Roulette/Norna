@@ -90,6 +90,6 @@ export class Sidebar {
   addBoardModal!: CreateBoard;
 
   openAddBoardModal() {
-    this.addBoardModal.openAddBoardModal();
+    this.addBoardModal.open();
   }
 }

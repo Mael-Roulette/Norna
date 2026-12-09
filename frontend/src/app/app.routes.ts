@@ -7,6 +7,7 @@ import { InternLayout } from './components/layout/intern-layout/intern-layout';
 import { Board } from './features/board/board';
 import { Settings } from './features/settings/settings';
 import { dashboardRedirectGuard } from './guards/dashboard-redirect-guard';
+import { SpaceSettings } from './features/space-settings/space-settings';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', canActivate: [dashboardRedirectGuard], children: [] },
@@ -27,7 +28,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: Dashboard, title: 'Dashboard page' },
       { path: 'board/:boardId', component: Board, title: 'Board page' },
-      { path: 'settings', component: Settings, title: 'Settings page' },
+      { path: 'settings', component: SpaceSettings, title: 'Settings page' },
     ],
   },
   { path: '**', canActivate: [dashboardRedirectGuard], children: [] },

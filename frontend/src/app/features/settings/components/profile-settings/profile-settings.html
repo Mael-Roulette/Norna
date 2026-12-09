@@ -10,13 +10,13 @@
   @if (!showUsernameEdit() ) {
   <p class="py-2">{{userService.requireUser().username}}</p>
   } @else {
-  <form [formRoot]="updateUsernameForm" class="flex gap-2 items-center">
-    <input type="text" id="username" [formField]="updateUsernameForm.username" class="max-w-xs input">
+  <form [formRoot]="form" class="flex gap-2 items-center">
+    <input type="text" id="username" [formField]="form.username" class="max-w-xs input">
     <button type="submit" class="button-primary">Update</button>
   </form>
-  @if (updateUsernameForm.username().invalid() && updateUsernameForm.username().touched()) {
+  @if (form.username().invalid() && form.username().touched()) {
   <ul class="flex flex-col gap-1 text-danger">
-    @for (error of updateUsernameForm.username().errors(); track error) {
+    @for (error of form.username().errors(); track error) {
     <li class="text-sm">{{ error.message }}</li>
     }
   </ul>

@@ -3,9 +3,10 @@ import { FormField, FormRoot, form, maxLength, minLength, required } from '@angu
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { firstValueFrom } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 import { SpaceService } from '../../../../service/space/space.service';
 import { getHttpErrorMessage } from '../../../../utils/http-errors';
+import { Router } from '@angular/router';
+import { UserService } from '../../../../service/user/user.service';
 
 @Component({
   imports: [NgIcon, FormField, FormRoot],
@@ -15,7 +16,9 @@ import { getHttpErrorMessage } from '../../../../utils/http-errors';
 })
 export class CreateSpace {
   private spaceService = inject(SpaceService);
+  private userService = inject(UserService);
   protected readonly showModal = signal(false);
+  private router = inject(Router);
 
   open() {
     this.showModal.set(true);
@@ -41,13 +44,20 @@ export class CreateSpace {
       submission: {
         action: async () => {
           try {
-            const spaceRequest = this.formModel();
+            const newSpace = await firstValueFrom(this.spaceService.createSpace(this.formModel()));
 
-            await firstValueFrom(this.spaceService.createSpace(spaceRequest));
-
+            this.spaceService.refresh();
             this.close();
+
+            this.userService.updateLastVisitedSpace( { spaceId: newSpace.spaceId} ).subscribe({
+              next: () => {
+                this.userService.refresh();
+                this.router.navigateByUrl(`/dashboard/${newSpace.spaceId}`);
+              },
+            });
           } catch (error) {
-            this.formError.set(getHttpErrorMessage( error ));
+            console.error(error);
+            this.formError.set(getHttpErrorMessage(error));
           }
         },
       },

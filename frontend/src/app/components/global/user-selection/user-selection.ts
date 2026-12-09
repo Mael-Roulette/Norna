@@ -11,7 +11,6 @@ import { FormValueControl } from '@angular/forms/signals';
   imports: [Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option, OverlayModule, NgIcon],
   providers: [provideIcons({lucideChevronDown, lucideCheck})],
   selector: 'app-user-selection',
-  styleUrl: './user-selection.css',
   templateUrl: './user-selection.html',
 })
 export class UserSelection implements FormValueControl<string[]> {

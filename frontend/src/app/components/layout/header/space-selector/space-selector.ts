@@ -16,7 +16,6 @@ import { CreateSpace } from '../../../../features/spaces/components/create-space
     }),
   ],
   selector: 'app-space-selector',
-  styleUrl: './space-selector.css',
   templateUrl: './space-selector.html',
 })
 export class SpaceSelector {
@@ -58,6 +57,6 @@ export class SpaceSelector {
   createSpaceModal!: CreateSpace;
 
   openCreateSpaceModal() {
-    this.createSpaceModal.openCreateSpaceModal();
+    this.createSpaceModal.open();
   }
 }
