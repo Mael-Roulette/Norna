@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { UserService } from '../../service/user/user.service';
+import { Component } from '@angular/core';
 
 @Component({
   imports: [],
@@ -7,5 +6,4 @@ import { UserService } from '../../service/user/user.service';
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  protected userService = inject(UserService);
 }

@@ -8,6 +8,7 @@ import com.maelrltt.norna.dto.spaceMember.SpaceMemberResponse;
 import com.maelrltt.norna.entity.*;
 import com.maelrltt.norna.repository.BoardRepository;
 import com.maelrltt.norna.repository.SpaceRepository;
+import com.maelrltt.norna.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ public class SpaceService {
     private final SpaceMemberService spaceMemberService;
     private final BoardRepository boardRepository;
     private final AuthService authService;
+    private final UserRepository userRepository;
 
     @Transactional
     public SpaceResponseWithDetails createSpace(
@@ -87,12 +89,14 @@ public class SpaceService {
         );
     }
 
+    @Transactional
     public void deleteSpace(Authentication authentication, UUID spaceId) {
         User currentUser = authService.getCurrentUser(authentication);
 
         // Only the owner can delete the space
         spaceMemberService.checkRole(spaceId, currentUser.getId(), SpaceRole.OWNER);
 
+        userRepository.clearLastVisitedSpace(spaceId);
         spaceRepository.deleteById(spaceId);
     }
 
@@ -107,6 +111,7 @@ public class SpaceService {
                         member.getSpace().getName(),
                         List.of(
                                 new SpaceMemberResponse(
+                                        member.getId(),
                                         member.getUser().getId(),
                                         member.getRole()
                                 )

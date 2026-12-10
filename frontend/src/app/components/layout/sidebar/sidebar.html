@@ -1,4 +1,4 @@
-<aside class="block flex flex-col gap-5 w-full h-full min-w-3xs max-w-xs">
+<aside class="block flex flex-col gap-3 w-full h-full min-w-3xs max-w-xs">
   <nav>
     <ul class="flex flex-col gap-2 pb-4 border-b border-b-accent">
       <li>
@@ -41,13 +41,6 @@
 
   <nav>
     <ul class="flex flex-col gap-2">
-      <li>
-        <a routerLink="#"
-          class="py-2 px-3 rounded-default flex items-center gap-3 hover:bg-foreground/20 transition-all">
-          <ng-icon name="lucideUsersRound" size="20" />
-          <span>Space members</span>
-        </a>
-      </li>
       <li>
         <a [routerLink]="['/space', spaceId(), 'settings']"
           class="py-2 px-3 rounded-default flex items-center gap-3 hover:bg-foreground/20 transition-all">

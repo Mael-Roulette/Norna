@@ -18,6 +18,7 @@ export interface SpaceResponseWithDetails {
 
 export interface SpaceMember {
   id: string;
+  userId: string;
   role: spaceRole;
 }
 

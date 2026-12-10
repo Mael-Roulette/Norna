@@ -21,7 +21,10 @@ public class UserMapper {
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .preferredTheme(user.getPreferredTheme())
-                .lastVisitedSpace(user.getLastVisitedSpace().getId())
+                .lastVisitedSpace(
+                        user.getLastVisitedSpace() != null
+                                ? user.getLastVisitedSpace().getId()
+                                : null)
                 .createdAt(user.getCreatedAt())
                 .updateAt(user.getUpdatedAt())
                 .build();

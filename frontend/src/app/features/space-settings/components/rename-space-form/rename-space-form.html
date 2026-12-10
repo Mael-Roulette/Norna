@@ -1,0 +1,13 @@
+<form [formRoot]="form" class="flex items-end gap-2">
+  <label class="flex flex-col gap-1">
+    <div class="flex items-baseline gap-3">
+      <ng-icon aria-hidden="true" name="lucideBox" size="24" />
+      <span class="title-2">Space link</span>
+    </div>
+    <input type="text" id="name" [formField]="form.name" class="input" placeholder="My project">
+  </label>
+  <button type="submit" class="button-secondary">Rename</button>
+  @if (formError(); as error) {
+  <p role="alert" class="text-danger">{{ error }}</p>
+  }
+</form>

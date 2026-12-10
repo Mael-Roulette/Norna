@@ -20,7 +20,7 @@ export class SpaceService {
       : undefined,
   );
 
-  spaceResource(spaceId: () => string) {
+  spaceResource(spaceId: () => string | null | undefined) {
     return httpResource<SpaceResponseWithDetails>(() => ({
       url: `${environment.apiUrl}/space/${spaceId()}`,
       withCredentials: true,
