@@ -2,8 +2,8 @@
   <h1>Space settings</h1>
 
   @if (spaceService.actualSpace(); as space) {
-  <div class="mt-6">
-    <app-rename-space-form [spaceName]="spaceService.actualSpace().name" />
+  <div class="mt-6" *appHasRole="spaceRole.OWNER">
+    <app-rename-space-form [spaceName]="space.name" />
   </div>
   }
 
@@ -22,7 +22,7 @@
 
   <div aria-hidden="true" class="w-full border-b border-accent"></div>
 
-  <div class="mt-6">
+  <div class="mt-6" *appHasRole="spaceRole.OWNER">
     <h2>Delete space</h2>
     <div class="mt-1">
       <p>Please note that workspace deletion is irreversible.</p>

@@ -6,9 +6,11 @@ import { SpaceService } from '../../service/space/space.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RenameSpaceForm } from './components/rename-space-form/rename-space-form';
 import { SpaceMembers } from './components/space-members/space-members';
+import { spaceRole } from '../../constants/roles';
+import { HasRoleDirective } from '../../directives/has-role-directive/has-role-directive';
 
 @Component({
-  imports: [NgIcon, ConfirmModal, RenameSpaceForm, SpaceMembers],
+  imports: [NgIcon, ConfirmModal, RenameSpaceForm, SpaceMembers, HasRoleDirective],
   providers: [provideIcons({ lucideBox, lucideUserRoundGroup, lucideLinkInterlocked })],
   selector: 'app-space-settings',
   templateUrl: './space-settings.html',
@@ -17,6 +19,7 @@ export class SpaceSettings {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly spaceService = inject(SpaceService);
+  protected readonly spaceRole = spaceRole;
 
   protected readonly showConfirmModal = signal(false);
   private readonly isDeleting = signal(false);
