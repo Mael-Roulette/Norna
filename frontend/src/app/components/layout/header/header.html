@@ -1,5 +1,11 @@
 <header class="grid grid-cols-3 px-3 py-2.5 bg-background">
-  <app-space-selector />
+  <div class="flex gap-2">
+    <a routerLink="/dashboard" routerLinkActive="bg-background-50" class="button-secondary" title="Dashboard">
+      <ng-icon name="lucideLayoutDashboard" size="20" />
+      <span class="sr-only">Dashboard</span>
+    </a>
+    <app-space-selector />
+  </div>
 
   <div class="self-center">
     <label for="searchbar"

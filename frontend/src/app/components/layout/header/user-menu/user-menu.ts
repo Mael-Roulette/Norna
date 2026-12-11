@@ -15,7 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 export class UserMenu {
   protected userService = inject(UserService);
   private authService = inject(AuthService);
-  private router = inject(Router);
+  protected router = inject(Router);
 
   /* ------------------------------------------------- */
   /* ---------- Handle user menu visibility ---------- */

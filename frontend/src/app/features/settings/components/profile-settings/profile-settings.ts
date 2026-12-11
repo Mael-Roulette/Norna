@@ -13,19 +13,12 @@ import { DeleteAccountModal } from '../delete-account-modal/delete-account-modal
 export class ProfileSettings {
   protected userService = inject(UserService);
   protected readonly showUsernameEdit = signal<boolean>( false );
-  private readonly INITIAL_MODEL = { username: this.userService.requireUser().username };
-
-  toggleShowUsernameEdit() {
-    if (this.showUsernameEdit()) {
-      this.formModel.set({ username: this.userService.requireUser().username });
-      this.form().reset();
-    }
-
-    this.showUsernameEdit.update( v => !v );
+  private initialModel() {
+    return { username: this.userService.requireUser().username };
   }
 
   formError = signal<string | null>(null);
-  formModel = signal({ ...this.INITIAL_MODEL })
+  formModel = signal(this.initialModel());
 
   form = form(
     this.formModel,
@@ -38,15 +31,12 @@ export class ProfileSettings {
       submission: {
         action: async(form) => {
           try {
-            const updateUsernameRequest = this.formModel();
-
-            await firstValueFrom(this.userService.updateUsername(updateUsernameRequest));
+            await firstValueFrom(this.userService.updateUsername(this.formModel()));
             this.userService.refresh();
             this.showUsernameEdit.set(false);
-          } catch ( error ) {
+            this.formError.set(null);
+          } catch (error) {
             this.formError.set(getHttpErrorMessage(error));
-          }finally {
-            form().reset({...this.INITIAL_MODEL});
           }
         }
       }

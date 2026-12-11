@@ -8,10 +8,12 @@ import { Space } from './features/space/space';
 import { authGuard } from './guards/auth-guard';
 import { dashboardRedirectGuard } from './guards/dashboard-redirect-guard';
 import { Dashboard } from './features/dashboard/dashboard';
+import { Settings } from './features/settings/settings';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', canActivate: [dashboardRedirectGuard], children: [] },
-  { path: 'dashboard', component: Dashboard, children: [] },
+  { path: 'dashboard', component: Dashboard, canActivate: [authGuard], children: [] },
+  { path: 'settings', component: Settings, canActivate: [authGuard], children: [] },
   {
     path: 'auth',
     children: [

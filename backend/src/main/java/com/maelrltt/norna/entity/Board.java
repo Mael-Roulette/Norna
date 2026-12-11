@@ -35,6 +35,6 @@ public class Board {
     @JoinColumn(name = "project_id")
     private Project project;
 
-    @OneToMany(mappedBy = "board")
+    @OneToMany(mappedBy = "board", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<BoardColumn> columns = new ArrayList<>();
 }

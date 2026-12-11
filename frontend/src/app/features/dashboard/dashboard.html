@@ -1,5 +1,49 @@
-<div class="h-screen flex-1 flex gap-5 overflow-hidden bg-radial-[at_50%_110%] from-foreground to-accent to-85% p-3">
-  <main class="block w-full">
-    <h1>Dashboard</h1>
-  </main>
+<div class="h-screen flex flex-col overflow-hidden">
+  <app-global-header class="shrink-0 z-10" />
+
+  <div class="flex-1 overflow-y-auto bg-radial-[at_50%_110%] from-foreground to-accent to-85% p-3">
+    <main class="block w-full px-4 py-8">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="font-semibold">My spaces <span class="text-foreground-50 text-lg">({{ spaceService.spaces().length
+              }})</span></h1>
+        </div>
+
+        <button type="button" class="button-primary" (click)="openCreateSpaceModal()">
+          <ng-icon name="lucidePlus" aria-hidden="true" />
+          New space
+        </button>
+      </div>
+
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (space of spaceService.spaces(); track space.spaceId) {
+        <li>
+          <a [routerLink]="['/space', space.spaceId]"
+            class="group flex h-full flex-col rounded-xl border border-accent/60 bg-white/5 p-5 backdrop-blur-sm transition hover:border-accent hover:bg-background-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <p class="truncate title-2">{{ space.name }}</p>
+
+            <p class="mt-auto opacity-70">
+              {{ space.members.length }}
+              {{ space.members.length === 1 ? 'member' : 'members' }}
+            </p>
+          </a>
+        </li>
+        } @empty {
+        <li class="col-span-full">
+          <div
+            class="flex flex-col items-center rounded-xl border border-dashed border-accent/60 px-6 py-16 text-center">
+            <p class="title-3">No spaces yet</p>
+            <p class="opacity-70">Create your first space to get started.</p>
+            <button type="button" class="button-primary mt-4" (click)="openCreateSpaceModal()">
+              <ng-icon name="lucidePlus" aria-hidden="true" />
+              New space
+            </button>
+          </div>
+        </li>
+        }
+      </ul>
+    </main>
+  </div>
 </div>
+
+<app-create-space />
