@@ -12,7 +12,6 @@ import { getHttpErrorMessage } from '../../../../utils/http-errors';
   imports: [DatePipe, NgIcon],
   providers: [provideIcons({lucideX, lucideUsers, lucideCalendar, fluentDelete})],
   selector: 'app-task-modal',
-  styleUrl: './task-modal.css',
   templateUrl: './task-modal.html',
 })
 export class TaskModal {

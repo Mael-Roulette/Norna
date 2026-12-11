@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DashboardRedirect } from './dashboard-redirect';
+import { Space } from './space';
 
-describe('DashboardRedirect', () => {
-  let component: DashboardRedirect;
-  let fixture: ComponentFixture<DashboardRedirect>;
+describe('Space', () => {
+  let component: Space;
+  let fixture: ComponentFixture<Space>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DashboardRedirect],
+      imports: [Space],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DashboardRedirect);
+    fixture = TestBed.createComponent(Space);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

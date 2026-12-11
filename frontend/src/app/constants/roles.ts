@@ -1,5 +1,5 @@
 export enum spaceRole {
-  OWNER,
-  MEMBER,
-  VIEWER
+  OWNER = 'OWNER',
+  MEMBER = 'MEMBER',
+  VIEWER = 'VIEWER',
 }

@@ -11,13 +11,14 @@ export interface SpaceResponse {
 }
 
 export interface SpaceResponseWithDetails {
-  id: string;
+  spaceId: string;
   name: string;
   members: SpaceMemberWithDetails[];
 }
 
 export interface SpaceMember {
   id: string;
+  userId: string;
   role: spaceRole;
 }
 

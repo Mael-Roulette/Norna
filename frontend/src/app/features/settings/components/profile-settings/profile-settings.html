@@ -1,26 +1,19 @@
 <h1 class="mb-4">My profile</h1>
 
 <div class="flex flex-col mb-5">
-  <div class="flex items-baseline gap-5">
-    <p class="title-3">Username</p>
-    <button type="button" class="button-quaternary text-lg" (click)="toggleShowUsernameEdit()">{{
-      showUsernameEdit() ?
-      "Cancel" : "Edit"}}</button>
-  </div>
-  @if (!showUsernameEdit() ) {
-  <p class="py-2">{{userService.requireUser().username}}</p>
-  } @else {
-  <form [formRoot]="updateUsernameForm" class="flex gap-2 items-center">
-    <input type="text" id="username" [formField]="updateUsernameForm.username" class="max-w-xs input">
-    <button type="submit" class="button-primary">Update</button>
+  <form [formRoot]="form" class="flex flex-col gap-1">
+    <label class="title-3">Username</label>
+    <div class="flex gap-2 items-center">
+      <input type="text" id="username" [formField]="form.username" class="max-w-xs input">
+      <button type="submit" class="button-secondary">Update</button>
+    </div>
   </form>
-  @if (updateUsernameForm.username().invalid() && updateUsernameForm.username().touched()) {
+  @if (form.username().invalid() && form.username().touched()) {
   <ul class="flex flex-col gap-1 text-danger">
-    @for (error of updateUsernameForm.username().errors(); track error) {
+    @for (error of form.username().errors(); track error) {
     <li class="text-sm">{{ error.message }}</li>
     }
   </ul>
-  }
   }
 </div>
 
@@ -38,7 +31,7 @@
       it later.
     </p>
 
-    <button type="submit" class="button-primary bg-danger" (click)="openDeleteAccountModal()">Delete
+    <button type="submit" class="button-danger" (click)="openDeleteAccountModal()">Delete
       account</button>
   </div>
 </div>

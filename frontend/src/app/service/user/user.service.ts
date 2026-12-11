@@ -26,9 +26,12 @@ export class UserService {
 
   readonly isLoading = this.userResource.isLoading;
   readonly error = this.userResource.error;
-  readonly isReady = computed(
-    () => !this.userResource.isLoading() && !this.userResource.error() && this.user() !== null,
-  );
+  readonly isReady = computed(() => {
+    if (!this.authService.isSessionRestored()) return false;
+    if (!this.authService.isLoggedIn()) return true;
+    const status = this.userResource.status();
+    return status === 'resolved' || status === 'error' || status === 'local';
+  });
 
   updateLastVisitedSpace(request: UpdateLastVisitedSpaceRequest): Observable<UserResponse> {
     return this.http.patch<UserResponse>(environment.apiUrl + '/me/last-visited-space', request, {

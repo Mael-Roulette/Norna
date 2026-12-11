@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideHelpCircle, lucideUserPlus } from '@ng-icons/lucide';
+import { lucideHelpCircle, lucideLayoutDashboard, lucideUserPlus } from '@ng-icons/lucide';
 import { remixSearch2Line } from '@ng-icons/remixicon';
 import { UserService } from '../../../service/user/user.service';
 import { ButtonPrimary } from '../../global/button-primary/button-primary';
@@ -15,6 +15,7 @@ import { UserMenu } from './user-menu/user-menu';
       remixSearch2Line,
       lucideUserPlus,
       lucideHelpCircle,
+      lucideLayoutDashboard
     }),
   ],
   selector: 'app-header',

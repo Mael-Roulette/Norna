@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal, effect, inject } from '@angular/core';
-import { UpdatePreferredThemeRequest, UserResponse } from '../models/user';
+import { Injectable, signal, computed, effect, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { Observable } from 'rxjs';
+import { UpdatePreferredThemeRequest, UserResponse } from '../models/user';
 import { environment } from '../../environments/environment';
 import { UserService } from './user/user.service';
 import { AppTheme } from '../constants/app-theme';
@@ -10,45 +11,36 @@ import { AppTheme } from '../constants/app-theme';
 export class ThemeService {
   private http = inject(HttpClient);
   private userService = inject(UserService);
+  private document = inject(DOCUMENT);
 
   private readonly storageKey = 'theme';
   private readonly mediaQuery =
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-color-scheme: dark)')
-      : null;
+    this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)') ?? null;
 
-  readonly preference = signal<AppTheme>(this.getInitialPreference());
+  private readonly systemDark = signal(this.mediaQuery?.matches ?? false);
 
-  readonly resolvedTheme = signal<'dark' | 'light'>(this.resolveTheme(this.preference()));
+  readonly preference = signal<AppTheme>(this.readStoredPreference());
 
-  private syncingFromUser = false;
+  readonly resolvedTheme = computed<'dark' | 'light'>(() => {
+    const pref = this.preference();
+    if (pref === AppTheme.SYSTEM) return this.systemDark() ? 'dark' : 'light';
+    return pref === AppTheme.DARK ? 'dark' : 'light';
+  });
 
   constructor() {
+    this.mediaQuery?.addEventListener('change', (e) => this.systemDark.set(e.matches));
+
     effect(() => {
-      document.documentElement.classList.toggle('dark', this.resolvedTheme() === 'dark');
+      this.document.documentElement.classList.toggle('dark', this.resolvedTheme() === 'dark');
     });
 
     effect(() => {
-      return localStorage.setItem( this.storageKey, this.preference() );
-    });
-
-    effect(() => {
-      this.resolvedTheme.set(this.resolveTheme(this.preference()));
-    });
-
-    this.mediaQuery?.addEventListener('change', () => {
-      if (this.preference() === AppTheme.SYSTEM) {
-        this.resolvedTheme.set(this.mediaQuery!.matches ? 'dark' : 'light');
-      }
+      this.writeStoredPreference(this.preference());
     });
 
     effect(() => {
       const user = this.userService.user();
-      if (!user) return;
-
-      this.syncingFromUser = true;
-      this.preference.set(user.preferredTheme);
-      this.syncingFromUser = false;
+      if (user) this.preference.set(user.preferredTheme);
     });
   }
 
@@ -58,42 +50,38 @@ export class ThemeService {
 
   setPreference(newPreferredTheme: AppTheme): void {
     const previousPreference = this.preference();
-
     this.preference.set(newPreferredTheme);
 
     const user = this.userService.user();
-
-    if (!user || user.preferredTheme === newPreferredTheme) {
-      return;
-    }
+    if (!user || user.preferredTheme === newPreferredTheme) return;
 
     this.updatePreferredTheme({ newPreferredTheme }).subscribe({
-      error: () => {
-        this.preference.set(previousPreference);
-      }
+      next: () => this.userService.refresh(), // garde user() à jour
+      error: () => this.preference.set(previousPreference),
     });
-  }
-
-  private resolveTheme(pref: AppTheme): 'dark' | 'light' {
-    if (pref === AppTheme.SYSTEM) {
-      return this.mediaQuery?.matches ? 'dark' : 'light';
-    }
-    return pref === AppTheme.DARK ? 'dark' : 'light';
-  }
-
-  private getInitialPreference(): AppTheme {
-    const stored = localStorage.getItem(this.storageKey) as AppTheme | null;
-    if (stored === AppTheme.DARK || stored === AppTheme.LIGHT || stored === AppTheme.SYSTEM) {
-      return stored;
-    }
-    return AppTheme.SYSTEM;
   }
 
   updatePreferredTheme(request: UpdatePreferredThemeRequest): Observable<UserResponse> {
     return this.http.patch<UserResponse>(
       environment.apiUrl + '/me/preferred-theme',
       request,
-      { withCredentials: true }
+      { withCredentials: true },
     );
+  }
+
+  private readStoredPreference(): AppTheme {
+    try {
+      const stored = localStorage.getItem(this.storageKey);
+      if (stored === AppTheme.DARK || stored === AppTheme.LIGHT || stored === AppTheme.SYSTEM) {
+        return stored;
+      }
+    } catch {}
+    return AppTheme.SYSTEM;
+  }
+
+  private writeStoredPreference(pref: AppTheme): void {
+    try {
+      localStorage.setItem(this.storageKey, pref);
+    } catch {}
   }
 }

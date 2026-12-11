@@ -5,12 +5,11 @@ import { ThemeService } from '../../../../service/theme.service';
 @Component({
   imports: [],
   selector: 'app-appearance-settings',
-  styleUrl: './appearance-settings.css',
   templateUrl: './appearance-settings.html',
 })
 export class AppearanceSettings {
   protected themeService = inject(ThemeService);
-  appThemes = appThemes;
+  protected readonly appThemes = appThemes;
 
   /* ---------------------------------- */
   /* ---------- Update theme ---------- */

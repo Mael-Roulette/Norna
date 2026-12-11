@@ -1,12 +1,11 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Service, computed, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SpaceMemberWithDetails, SpaceResponse, SpaceResponseWithDetails, spaceRequest } from '../../models/space';
+import { spaceRole } from '../../constants/roles';
+import { SpaceResponse, SpaceResponseWithDetails, spaceRequest } from '../../models/space';
 import { AuthService } from '../auth/auth.service';
-import { Router } from '@angular/router';
 import { UserService } from '../user/user.service';
-import { UserResponse } from '../../models/user';
 
 @Service()
 export class SpaceService {
@@ -20,12 +19,26 @@ export class SpaceService {
       : undefined,
   );
 
-  spaceResource(spaceId: () => string) {
+  spaceResource(spaceId: () => string | null | undefined) {
     return httpResource<SpaceResponseWithDetails>(() => ({
       url: `${environment.apiUrl}/space/${spaceId()}`,
       withCredentials: true,
     }));
   }
+
+  private readonly currentSpaceResource = httpResource<SpaceResponseWithDetails>(() => {
+    const spaceId = this.actualSpace()?.spaceId;
+    return spaceId
+      ? { url: `${environment.apiUrl}/space/${spaceId}`, withCredentials: true }
+      : undefined;
+  });
+
+  readonly currentRole = computed<spaceRole | undefined>(() => {
+    const userId = this.userService.user()?.id;
+    const members = this.currentSpaceResource.value()?.members ?? [];
+
+    return members.find((member) => member.userId === userId)?.role;
+  });
 
   readonly spaces = computed(() => this.spacesResource.value() ?? []);
 

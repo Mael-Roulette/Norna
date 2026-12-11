@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public record SpaceMemberResponse(
         UUID id,
+        UUID userId,
         SpaceRole role
 ) {
 }

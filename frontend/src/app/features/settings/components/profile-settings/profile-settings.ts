@@ -1,38 +1,27 @@
 import { Component, ViewChild, inject, signal } from '@angular/core';
-import { UserService } from '../../../../service/user/user.service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { form, required, minLength, maxLength, FormField, FormRoot } from '@angular/forms/signals';
+import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
+import { UserService } from '../../../../service/user/user.service';
+import { getHttpErrorMessage } from '../../../../utils/http-errors';
 import { DeleteAccountModal } from '../delete-account-modal/delete-account-modal';
 
 @Component({
   imports: [FormRoot, FormField, DeleteAccountModal],
   selector: 'app-profile-settings',
-  styleUrl: './profile-settings.css',
   templateUrl: './profile-settings.html',
 })
 export class ProfileSettings {
   protected userService = inject(UserService);
-
-    /* ------------------------------------- */
-  /* ---------- Update username ---------- */
-  showUsernameEdit = signal<boolean>( false );
-
-  toggleShowUsernameEdit() {
-    if (this.showUsernameEdit()) {
-      this.updateUsernameModel.set({ username: this.userService.requireUser().username });
-      this.updateUsernameForm().reset();
-    }
-
-    this.showUsernameEdit.update( v => !v );
+  protected readonly showUsernameEdit = signal<boolean>( false );
+  private initialModel() {
+    return { username: this.userService.requireUser().username };
   }
 
-  private readonly INITIAL_MODEL = { username: this.userService.requireUser().username };
-  updateUsernameError = signal<string | null>(null);
-  updateUsernameModel = signal({ ...this.INITIAL_MODEL })
+  formError = signal<string | null>(null);
+  formModel = signal(this.initialModel());
 
-  updateUsernameForm = form(
-    this.updateUsernameModel,
+  form = form(
+    this.formModel,
     (schemaPath) => {
       required(schemaPath.username, { message: 'Username is required' });
       minLength(schemaPath.username, 3, { message: 'Username must be at least 3 chars.' });
@@ -42,39 +31,12 @@ export class ProfileSettings {
       submission: {
         action: async(form) => {
           try {
-            const updateUsernameRequest = this.updateUsernameModel();
-
-            await firstValueFrom(this.userService.updateUsername(updateUsernameRequest));
+            await firstValueFrom(this.userService.updateUsername(this.formModel()));
             this.userService.refresh();
             this.showUsernameEdit.set(false);
-          } catch ( error: unknown ) {
-            if (error instanceof HttpErrorResponse) {
-              switch (error.status) {
-                case 400:
-                  this.updateUsernameError.set(
-                    error.error?.message ?? 'Please check the information provided.',
-                  );
-                  break;
-                case 500:
-                  this.updateUsernameError.set(
-                    'Something went wrong on the server. Please try again later.',
-                  );
-                  break;
-                case 0:
-                  this.updateUsernameError.set(
-                    'Unable to connect to the server. Please check your connection.',
-                  );
-                  break;
-                default:
-                  this.updateUsernameError.set(
-                    error.error?.message ?? 'An error occurred. Please try again.',
-                  );
-              }
-              return;
-            }
-            this.updateUsernameError.set('An unexpected error occurred. Please try again.');
-          }finally {
-            form().reset({...this.INITIAL_MODEL});
+            this.formError.set(null);
+          } catch (error) {
+            this.formError.set(getHttpErrorMessage(error));
           }
         }
       }
@@ -87,6 +49,6 @@ export class ProfileSettings {
   deleteAccountModal!: DeleteAccountModal;
 
   openDeleteAccountModal() {
-    this.deleteAccountModal.openDeleteAccountModal();
+    this.deleteAccountModal.open();
   }
 }

@@ -45,7 +45,7 @@ export class Board {
   private createColumnModal = viewChild.required(CreateColumn);
 
   openCreateColumnModal() {
-    this.createColumnModal().openCreateColumnModal();
+    this.createColumnModal().open();
   }
 
   /* ---------- Drag and drop ---------- */

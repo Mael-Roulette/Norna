@@ -6,18 +6,17 @@ import { tablerAlertTriangle } from '@ng-icons/tabler-icons';
   imports: [NgIcon],
   providers: [provideIcons({ tablerAlertTriangle })],
   selector: 'app-confirm-modal',
-  styleUrl: './confirm-modal.css',
   templateUrl: './confirm-modal.html',
 })
 export class ConfirmModal {
-  show = input<boolean>(false);
-  variant = input<'default' | 'danger'>('default');
+  readonly show = input<boolean>(false);
+  readonly variant = input<'default' | 'danger'>('default');
 
-  title = input.required<string>();
-  description = input.required<string>();
-  confirmText = input.required<string>();
-  cancelText = input<string>('Cancel');
+  readonly title = input.required<string>();
+  readonly description = input.required<string>();
+  readonly confirmText = input.required<string>();
+  readonly cancelText = input<string>('Cancel');
 
-  confirmed = output<void>();
-  cancelled = output<void>();
+  readonly confirmed = output<void>();
+  readonly cancelled = output<void>();
 }

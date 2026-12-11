@@ -1,0 +1,37 @@
+<section class="block h-full">
+  <h1>Space settings</h1>
+
+  @if (spaceService.actualSpace(); as space) {
+  <div class="mt-6" *appHasRole="spaceRole.OWNER">
+    <app-rename-space-form [spaceName]="space.name" />
+  </div>
+  }
+
+  <div class="mt-6">
+    <h2 class="flex items-baseline gap-2">
+      <ng-icon aria-hidden="true" name="lucideLinkInterlocked" size="24" />
+      <span>Space link</span>
+    </h2>
+    <div class="mt-1">
+      <p>Only members of this space can access this link.</p>
+      <!-- TODO: Add space link -->
+    </div>
+  </div>
+
+  <app-space-members [spaceMembers]="spaceMembers()" />
+
+  <div aria-hidden="true" class="w-full border-b border-accent"></div>
+
+  <div class="mt-6" *appHasRole="spaceRole.OWNER">
+    <h2>Delete space</h2>
+    <div class="mt-1">
+      <p>Please note that workspace deletion is irreversible.</p>
+      <button (click)="openDeleteModal()" class="button-danger mt-1">Delete
+        space</button>
+    </div>
+  </div>
+</section>
+
+<app-confirm-modal variant="danger" title="Delete space"
+  description="Are you sure you want to delete this space? This action cannot be undone." confirmText="Delete"
+  [show]="showConfirmModal()" (confirmed)="deleteSpace()" (cancelled)="closeDeleteModal()" />

@@ -1,0 +1,23 @@
+<header class="flex items-center justify-between px-3 py-2.5 bg-background">
+  <nav class="flex items-center gap-2">
+    @if (backLink(); as back) {
+    <a [routerLink]="back" class="button-tertiary">
+      <ng-icon name="lucideArrowLeft" size="20" />
+      <span>Back to space</span>
+    </a>
+    }
+
+    <a routerLink="/dashboard" routerLinkActive="bg-background-50" class="button-secondary">
+      <ng-icon name="lucideLayoutDashboard" size="20" />
+      <span>Dashboard</span>
+    </a>
+  </nav>
+
+  <div class="justify-self-end self-center flex items-center gap-5">
+    <a routerLink="#" class="flex items-center text-foreground">
+      <ng-icon name="lucideHelpCircle" size="32" />
+    </a>
+
+    <app-user-menu />
+  </div>
+</header>

@@ -1,19 +1,32 @@
-import { inject } from '@angular/core';
+import { Injector, computed, inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { map, catchError, of } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { AuthService } from '../service/auth/auth.service';
+import { UserService } from '../service/user/user.service';
 
-export const authGuard: CanActivateFn = (route, state) => {
+export const authGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
+  const userService = inject(UserService);
   const router = inject(Router);
+  const injector = inject(Injector);
 
-  if (authService.isLoggedIn()) {
-    return true;
+  const waitUntil = (cond: () => boolean) =>
+    firstValueFrom(toObservable(computed(cond), { injector }).pipe(filter(Boolean)));
+
+  if (!authService.isLoggedIn()) {
+    let restored = false;
+    try {
+      restored = await firstValueFrom(authService.restoreSession());
+    } catch {
+      restored = false;
+    }
+
+    if (!restored) {
+      return router.createUrlTree(['/auth/sign-in']);
+    }
   }
 
-  // try to restore the session with the refresh token
-  return authService.restoreSession().pipe(
-    map((restored) => restored || router.createUrlTree(['/auth/sign-in'])),
-    catchError(() => of(router.createUrlTree(['/auth/sign-in']))),
-  );
+  await waitUntil(() => userService.isReady());
+  return true;
 };

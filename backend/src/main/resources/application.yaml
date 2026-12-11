@@ -1,3 +1,7 @@
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
 spring:
   application:
     name: norna
@@ -9,14 +13,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-      show-sql: true
-      properties:
-        hibernate:
-          format_sql: true
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
 
 jwt:
   secret: ${JWT_SECRET}
@@ -28,10 +27,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,env,logger,beans,mappings
+        include: health,info
       base-path: /actuator
     health:
-      show-details: always
+      show-details: when-authorized
 
   info:
     env:
